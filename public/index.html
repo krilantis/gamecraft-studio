@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GameCraft Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='bold' fill='white'%3EGC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body class="theme-terminal">
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <div class="topbar-group brand-group">
+        <span class="brand-badge">&gt;_</span>
+        <span class="brand-title">GameCraft</span>
+        <span class="mode-pill" id="mode-pill">EDIT</span>
+      </div>
+
+      <div class="topbar-group transport-group">
+        <button id="btn-play" class="btn btn-primary" type="button">Play</button>
+        <button id="btn-pause" class="btn" type="button">Pause</button>
+        <button id="btn-step" class="btn" type="button">Step</button>
+        <button id="btn-reset" class="btn" type="button">Reset</button>
+      </div>
+
+      <div class="topbar-group project-group">
+        <select id="workspace-lane-select" class="select-input" aria-label="Workspace Lane" title="Switch Modular Workspace Lane">
+          <option value="game">Lane: Game</option>
+          <option value="web-db">Lane: Web + DB</option>
+          <option value="fab-3d">Lane: 3D / CAD</option>
+          <option value="print-pod">Lane: Print / POD</option>
+          <option value="media">Lane: Media</option>
+          <option value="all-in-one">Lane: All-in-One</option>
+        </select>
+        <select id="template-select" class="select-input" aria-label="Starter Template">
+          <option value="platformer">Platformer Demo</option>
+          <option value="arena">Top-Down Arena</option>
+          <option value="blank">Blank Scene</option>
+        </select>
+        <button id="btn-quickstart" class="btn" type="button" title="1-Click Guided Starters">Start</button>
+        <button id="btn-windows" class="btn btn-primary" type="button">Windows ▾</button>
+        <button id="btn-ui-size" class="btn" type="button" title="UI Size &amp; Terminal Theme">Aa ▾</button>
+        <button id="btn-rec-menu" class="btn" type="button" title="Record Studio Tab, Stage, Timelapse or 3D-&gt;2D Photoshoot">● Rec ▾</button>
+        <button id="btn-agent-sync" class="btn" type="button" title="Connect live sync to Agent API">Sync: Off</button>
+        <button id="btn-save-project" class="btn" type="button">Save</button>
+        <button id="btn-export-menu" class="btn btn-accent" type="button" title="Export HTML, Godot 4, Unity, or Scene JSON">Export ▾</button>
+        <input id="file-load-json" type="file" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <div class="export-menu hidden" id="export-menu" role="dialog" aria-label="Export and Import Project">
+      <div class="windows-menu-header">
+        <strong>Export &amp; Project I/O</strong>
+        <button id="btn-close-export-menu" class="btn btn-xs" type="button">Close</button>
+      </div>
+      <div class="rec-actions-stack">
+        <button id="btn-export-html" class="btn btn-sm btn-accent" type="button">Export Standalone HTML (.html)</button>
+        <button id="btn-menu-export-godot" class="btn btn-sm btn-primary" type="button">Export → Godot 4 Project</button>
+        <button id="btn-menu-export-unity" class="btn btn-sm" type="button">Export → Unity Importer Pack</button>
+        <button id="btn-export-json" class="btn btn-sm" type="button">Download Scene JSON (.json)</button>
+        <button id="btn-load-json" class="btn btn-sm" type="button">Load Scene JSON...</button>
+      </div>
+    </div>
+
+    <div class="ui-size-menu hidden" id="ui-size-menu" role="dialog" aria-label="UI Size and Theme">
+      <div class="windows-menu-header">
+        <strong>Display &amp; Size</strong>
+        <button id="btn-close-size-menu" class="btn btn-xs" type="button">Close</button>
+      </div>
+      <div class="ui-size-section">
+        <div class="custom-box-title">UI Scale (<span id="ui-scale-label">100%</span>)</div>
+        <div class="ui-scale-presets">
+          <button class="btn btn-xs ui-scale-btn" data-ui-scale="85" type="button">85%</button>
+          <button class="btn btn-xs ui-scale-btn active" data-ui-scale="100" type="button">100%</button>
+          <button class="btn btn-xs ui-scale-btn" data-ui-scale="115" type="button">115%</button>
+          <button class="btn btn-xs ui-scale-btn" data-ui-scale="130" type="button">130%</button>
+        </div>
+        <input id="ui-scale-slider" class="ui-scale-slider" type="range" min="80" max="140" step="5" value="100" aria-label="UI Scale Percentage" />
+      </div>
+      <div class="ui-size-section">
+        <div class="custom-box-title">Interface Theme</div>
+        <div class="ui-scale-presets">
+          <button class="btn btn-xs ui-theme-btn active" data-ui-theme="terminal" type="button">Terminal</button>
+          <button class="btn btn-xs ui-theme-btn" data-ui-theme="classic" type="button">Classic</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-menu hidden" id="rec-menu" role="dialog" aria-label="Studio Recorder and 3D Photoshoot">
+      <div class="windows-menu-header">
+        <strong>Studio Recorder</strong>
+        <button id="btn-close-rec-menu" class="btn btn-xs" type="button">Close</button>
+      </div>
+      <div class="rec-status-line" id="rec-status-text">Ready</div>
+      <div class="ui-size-section">
+        <div class="custom-box-title">Aspect Ratio (Timelapse / Photoshoot)</div>
+        <select id="rec-aspect-select" class="select-input" aria-label="Recording Aspect Ratio">
+          <option value="16:9">16:9 Landscape (YouTube)</option>
+          <option value="9:16">9:16 Vertical (Shorts)</option>
+          <option value="1:1">1:1 Square (Sprites / Cards)</option>
+        </select>
+      </div>
+      <div class="rec-actions-stack">
+        <button id="btn-rec-tab" class="btn btn-sm btn-primary" type="button">Record Studio Tab (.webm)</button>
+        <button id="btn-rec-canvas" class="btn btn-sm" type="button">Record Active Stage (.webm)</button>
+        <button id="btn-rec-stop-browser" class="btn btn-sm btn-danger" type="button" disabled>Stop Browser Recording</button>
+        <button id="btn-rec-turntable" class="btn btn-sm btn-accent" type="button">3D -&gt; 2D Photoshoot (8 Angles)</button>
+        <button id="btn-rec-timelapse" class="btn btn-sm" type="button">Start Beat Timelapse</button>
+      </div>
+    </div>
+
+    <div class="windows-menu hidden" id="windows-menu" role="dialog" aria-label="Windows & Custom Boxes">
+      <div class="windows-menu-header">
+        <strong>Windows &amp; Layout</strong>
+        <div class="panel-actions">
+          <button id="btn-reset-layout" class="btn btn-xs" type="button">Reset Layout</button>
+          <button id="btn-close-windows-menu" class="btn btn-xs" type="button">Close</button>
+        </div>
+      </div>
+      <div class="windows-menu-list" id="windows-menu-list"></div>
+      <div class="custom-box-form">
+        <div class="custom-box-title">Create Custom Box</div>
+        <div class="custom-box-inputs">
+          <input id="custom-box-name" class="field-input" type="text" placeholder="Box title (e.g. Notes)" maxlength="32" />
+          <select id="custom-box-kind" class="select-input">
+            <option value="notes">Notes / Pad</option>
+            <option value="actions">Quick Actions</option>
+            <option value="stats">Live Stats</option>
+          </select>
+          <button id="btn-create-custom-box" class="btn btn-sm btn-primary" type="button">+ Box</button>
+        </div>
+      </div>
+      <div class="saved-layouts-section">
+        <div class="custom-box-title">Saved Configurations</div>
+        <div class="custom-box-inputs">
+          <input id="layout-preset-name" class="field-input" type="text" placeholder="Layout name (e.g. Pixel Mode)" maxlength="32" />
+          <button id="btn-save-layout-preset" class="btn btn-sm btn-accent" type="button">Save Layout</button>
+        </div>
+        <div class="saved-layouts-list" id="layout-presets-list"></div>
+      </div>
+    </div>
+
+    <main class="workspace" id="workspace">
+      <div class="dock-slot dock-top hidden" id="dock-top"></div>
+      <div class="splitter splitter-h hidden" id="splitter-top" data-splitter="top"></div>
+
+      <div class="workspace-mid">
+        <aside class="dock-slot dock-left hidden" id="dock-left"></aside>
+        <div class="splitter splitter-v hidden" id="splitter-left" data-splitter="left"></div>
+
+        <section class="stage-pane" id="stage-pane">
+          <div class="viewport-bar" id="viewport-bar" role="tablist" aria-label="Center Viewport Modes">
+            <button class="vp-tab active" data-vp-mode="game" type="button">2D/2.5D Game</button>
+            <button class="vp-tab" data-vp-mode="model3d" type="button">3D Model / STL</button>
+            <button class="vp-tab" data-vp-mode="sheet2d" type="button">2D CAD / Sheet</button>
+            <button class="vp-tab" data-vp-mode="web" type="button">Web + SQLite</button>
+            <button class="vp-tab" data-vp-mode="media" type="button">Cutscene / Media</button>
+            <button class="vp-tab" data-vp-mode="wasm" type="button">WASM Craft App</button>
+          </div>
+
+          <div class="viewport-panel" id="vp-game">
+            <div class="stage-hud">
+              <span class="hud-chip" id="hud-scene-name">Platformer Demo</span>
+              <span class="hud-chip" id="hud-score">Score: 0</span>
+              <span class="hud-chip hud-win hidden" id="hud-win">YOU WIN!</span>
+            </div>
+            <canvas id="stage-canvas" width="960" height="540"></canvas>
+            <iframe id="stage-play-iframe" class="stage-play-iframe hidden" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Sandboxed Play Stage"></iframe>
+            <div class="touch-overlay hidden" id="touch-overlay">
+              <div class="dpad">
+                <div></div>
+                <button class="pad-btn" data-key="up" type="button" aria-label="Up">▲</button>
+                <div></div>
+                <button class="pad-btn" data-key="left" type="button" aria-label="Left">◀</button>
+                <div></div>
+                <button class="pad-btn" data-key="right" type="button" aria-label="Right">▶</button>
+                <div></div>
+                <button class="pad-btn" data-key="down" type="button" aria-label="Down">▼</button>
+                <div></div>
+              </div>
+              <div class="action-buttons">
+                <button class="act-btn" data-key="action" type="button">B</button>
+                <button class="act-btn" data-key="jump" type="button">A</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="viewport-panel hidden" id="vp-model3d">
+            <div class="vp-toolbar">
+              <span class="vp-meta" id="vp-3d-stats">3D Inspector</span>
+              <div class="panel-actions">
+                <label class="checkbox-row"><input id="vp-3d-wireframe" type="checkbox" /><span>Wireframe</span></label>
+                <label class="btn btn-xs btn-primary">Load STL/OBJ/GLB<input id="vp-3d-file" type="file" accept=".stl,.obj,.glb" hidden /></label>
+              </div>
+            </div>
+            <canvas id="vp-3d-canvas" class="vp-canvas"></canvas>
+          </div>
+
+          <div class="viewport-panel hidden" id="vp-sheet2d">
+            <div class="vp-toolbar">
+              <span class="vp-meta" id="vp-sheet-meta">2D Vector / Print / Sticker Sheet</span>
+              <div class="panel-actions">
+                <label class="checkbox-row"><input id="vp-sheet-bleed" type="checkbox" checked /><span>Bleed &amp; Cut Guides</span></label>
+                <label class="btn btn-xs btn-primary">Load SVG/PNG<input id="vp-sheet-file" type="file" accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp" hidden /></label>
+              </div>
+            </div>
+            <div class="vp-sheet-stage">
+              <img id="vp-sheet-img" class="vp-sheet-img hidden" alt="2D Sheet Preview" />
+              <canvas id="vp-sheet-canvas" class="vp-sheet-overlay"></canvas>
+            </div>
+          </div>
+
+          <div class="viewport-panel hidden" id="vp-web">
+            <div class="vp-toolbar">
+              <div class="panel-actions">
+                <button class="btn btn-xs active" data-web-width="100%" type="button">Desktop</button>
+                <button class="btn btn-xs" data-web-width="720px" type="button">Fold 720</button>
+                <button class="btn btn-xs" data-web-width="360px" type="button">Phone 360</button>
+                <button id="btn-vp-web-reload" class="btn btn-xs btn-primary" type="button">Reload</button>
+              </div>
+              <a id="vp-web-open-link" class="fab-cutscene-link" href="#" target="_blank" rel="noopener noreferrer">Open Tab ↗</a>
+            </div>
+            <div class="vp-web-wrap">
+              <iframe id="vp-web-iframe" class="vp-web-iframe" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" title="Live Web App Preview"></iframe>
+            </div>
+            <div class="vp-sql-bar">
+              <input id="vp-sql-input" class="field-input" type="text" placeholder="SQLite query (e.g. SELECT name FROM sqlite_master WHERE type='table')" value="SELECT name FROM sqlite_master WHERE type='table'" />
+              <button id="btn-vp-sql-run" class="btn btn-xs btn-accent" type="button">Run SQL</button>
+            </div>
+            <pre id="vp-sql-out" class="vp-sql-out">SQLite ready (projects/_webapp/app.db)</pre>
+          </div>
+
+          <div class="viewport-panel hidden" id="vp-media">
+            <div class="vp-toolbar">
+              <select id="vp-media-select" class="select-input" aria-label="Built Cutscene"></select>
+            </div>
+            <iframe id="vp-media-iframe" class="vp-fill-iframe" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Cutscene & Media Player"></iframe>
+          </div>
+
+          <div class="viewport-panel hidden" id="vp-wasm">
+            <div class="vp-toolbar">
+              <select id="vp-wasm-select" class="select-input" aria-label="Installed WASM Craft App"></select>
+              <a id="vp-wasm-open" class="fab-cutscene-link hidden" href="#" target="_blank" rel="noopener noreferrer">Open Standalone ↗</a>
+            </div>
+            <div id="vp-wasm-empty" class="vp-empty-state">
+              <strong>Local WASM Craft App Host</strong>
+              <p>Install any Craft pack with <code>+WASM</code> checked in the <b>Fabricators</b> window (or run <code>npm run install-suite -- --pack core --include-wasm</code>) to run full Rust creative &amp; CAD apps right inside this viewport.</p>
+            </div>
+            <iframe id="vp-wasm-iframe" class="vp-fill-iframe hidden" sandbox="allow-scripts allow-downloads" referrerpolicy="no-referrer" title="Local WASM Craft App"></iframe>
+          </div>
+        </section>
+
+        <div class="splitter splitter-v hidden" id="splitter-right" data-splitter="right"></div>
+        <aside class="dock-slot dock-right hidden" id="dock-right"></aside>
+      </div>
+
+      <div class="splitter splitter-h hidden" id="splitter-bottom" data-splitter="bottom"></div>
+      <div class="dock-slot dock-bottom hidden" id="dock-bottom"></div>
+
+      <div class="floating-layer" id="floating-layer"></div>
+      <div class="dock-drop-zones hidden" id="dock-drop-zones">
+        <div class="dock-drop-zone zone-left" data-zone="left">Anchor Left</div>
+        <div class="dock-drop-zone zone-right" data-zone="right">Anchor Right</div>
+        <div class="dock-drop-zone zone-top" data-zone="top">Anchor Top</div>
+        <div class="dock-drop-zone zone-bottom" data-zone="bottom">Anchor Bottom</div>
+      </div>
+
+      <!-- Built-in panel contents mounted into WindowManager -->
+      <div class="hidden" id="panel-pool">
+        <section class="panel-section" data-drawer="scene">
+          <div class="panel-header">
+            <span class="panel-sub">Entities &amp; Camera</span>
+            <div class="panel-actions">
+              <button id="btn-add-entity" class="btn btn-sm btn-primary" type="button">+ Entity</button>
+              <button id="btn-delete-entity" class="btn btn-sm btn-danger" type="button">Del</button>
+            </div>
+          </div>
+          <div class="entity-list" id="entity-list"></div>
+          <div class="scene-settings" id="scene-settings"></div>
+        </section>
+
+        <section class="panel-section" data-drawer="assets">
+          <div class="panel-header">
+            <span class="panel-sub">Sprites &amp; Audio</span>
+            <div class="panel-actions">
+              <button id="btn-import-asset" class="btn btn-sm btn-primary" type="button">Import</button>
+              <input id="file-import-asset" type="file" accept=".png,.svg,.webp,.wav,.mp3,.ogg,.json,image/png,image/svg+xml,image/webp,audio/wav,audio/mpeg,audio/ogg,application/json" hidden />
+            </div>
+          </div>
+          <div class="audio-strip">
+            <span class="strip-label">SFX:</span>
+            <button class="btn btn-xs" data-sfx="jump" type="button">Jump</button>
+            <button class="btn btn-xs" data-sfx="coin" type="button">Coin</button>
+            <button class="btn btn-xs" data-sfx="hit" type="button">Hit</button>
+            <button class="btn btn-xs" data-sfx="win" type="button">Win</button>
+          </div>
+          <div class="asset-grid" id="asset-grid"></div>
+          <details class="shape-stock-box" id="shape-stock-box">
+            <summary>Parametric Shapes &amp; Open Stock (Post-Download)</summary>
+            <div class="shape-gen-row">
+              <select id="shape-kind-select" class="select-input" aria-label="Shape Dimension">
+                <option value="2d">2D SVG</option>
+                <option value="3d">3D STL</option>
+              </select>
+              <select id="shape-id-select" class="select-input" aria-label="Shape Preset">
+                <option value="shield">Shield</option>
+                <option value="star">Star</option>
+                <option value="hex_tile">Hex Tile</option>
+                <option value="badge">Badge</option>
+                <option value="card_frame">Card Frame</option>
+                <option value="button_pill">Pill Button</option>
+                <option value="gear_2d">2D Cog</option>
+                <option value="diamond">Diamond</option>
+              </select>
+              <button id="btn-shape-generate" class="btn btn-xs btn-primary" type="button">Generate</button>
+              <button id="btn-shape-photoshoot" class="btn btn-xs btn-accent" type="button" title="Headless 3D -&gt; 2D Turntable Photoshoot">3D→2D</button>
+            </div>
+            <div class="rec-status-line" id="shape-stock-status">Zero-bloat parametric shapes + CC0 stock filed in .gamecraft-tools/packs/</div>
+            <div class="stock-links-list" id="stock-links-list"></div>
+          </details>
+          <details class="shape-stock-box" id="proc-forge-box" open>
+            <summary>Procedural Forge (Sprites / SFX / Textures / Maps) &amp; Addons</summary>
+            <div class="shape-gen-row">
+              <select id="proc-sprite-arch" class="select-input" aria-label="Sprite Archetype">
+                <option value="hero">Hero</option>
+                <option value="monster">Monster</option>
+                <option value="slime">Slime</option>
+                <option value="ship">Ship</option>
+                <option value="sword">Sword</option>
+                <option value="potion">Potion</option>
+                <option value="chest">Chest</option>
+              </select>
+              <select id="proc-sprite-pal" class="select-input" aria-label="Sprite Palette">
+                <option value="emerald">Emerald</option>
+                <option value="ember">Ember</option>
+                <option value="frost">Frost</option>
+                <option value="arcane">Arcane</option>
+                <option value="gold">Gold</option>
+                <option value="cyber">Cyber</option>
+                <option value="bone">Bone</option>
+              </select>
+              <button id="btn-proc-sprite" class="btn btn-xs btn-primary" type="button">+ Sprite</button>
+            </div>
+            <div class="shape-gen-row">
+              <select id="proc-sfx-preset" class="select-input" aria-label="SFX Preset">
+                <option value="coin">SFX: Coin</option>
+                <option value="jump">SFX: Jump</option>
+                <option value="laser">SFX: Laser</option>
+                <option value="explosion">SFX: Boom</option>
+                <option value="hit">SFX: Hit</option>
+                <option value="powerup">SFX: Powerup</option>
+                <option value="magic">SFX: Magic</option>
+                <option value="footstep">SFX: Step</option>
+              </select>
+              <button id="btn-proc-sfx" class="btn btn-xs" type="button">+ WAV</button>
+              <select id="proc-tex-style" class="select-input" aria-label="Texture Style">
+                <option value="stone">Tex: Stone</option>
+                <option value="brick">Tex: Brick</option>
+                <option value="wood">Tex: Wood</option>
+                <option value="grass">Tex: Grass</option>
+                <option value="water">Tex: Water</option>
+                <option value="metal">Tex: Metal</option>
+                <option value="dungeon_floor">Tex: Dungeon</option>
+                <option value="circuit">Tex: Circuit</option>
+                <option value="lava">Tex: Lava</option>
+              </select>
+              <button id="btn-proc-tex" class="btn btn-xs" type="button">+ Tile</button>
+            </div>
+            <div class="shape-gen-row">
+              <select id="proc-map-mode" class="select-input" aria-label="Map Mode">
+                <option value="dungeon">Map: Dungeon</option>
+                <option value="cave">Map: Cave</option>
+                <option value="overworld">Map: Overworld</option>
+              </select>
+              <button id="btn-proc-map" class="btn btn-xs btn-accent" type="button">Spawn Playable Map</button>
+            </div>
+            <div class="shape-gen-row">
+              <select id="vst-plugin" class="select-input" aria-label="VST Instrument">
+                <option value="Surge XT">Surge XT</option>
+              </select>
+              <select id="vst-preset" class="select-input" aria-label="VST Voice (Surge XT)">
+                <option value="bass">VST: Bass</option>
+                <option value="pad">VST: Pad</option>
+                <option value="lead">VST: Lead</option>
+                <option value="pluck">VST: Pluck</option>
+                <option value="init">VST: Init</option>
+              </select>
+              <button id="btn-vst-render" class="btn btn-xs" type="button">+ VST WAV</button>
+            </div>
+            <div class="rec-status-line" id="proc-forge-status">Seeded pure-JS sprites, real WAVs, seamless tiles &amp; solvable maps.</div>
+            <div class="stock-links-list" id="proc-addons-list"></div>
+          </details>
+          <details class="shape-stock-box" id="voxel-forge-box" open>
+            <summary>Voxel World, Biomes &amp; 3D Prop Forge (.glb / .stl / .vox / .png)</summary>
+            <div class="shape-gen-row">
+              <select id="voxel-biome-select" class="select-input" aria-label="Voxel World Biome">
+                <option value="world_mosaic">Biome: World Mosaic</option>
+                <option value="temperate_forest">Biome: Temperate Forest</option>
+                <option value="alpine_peaks">Biome: Alpine Peaks</option>
+                <option value="desert_canyon">Biome: Desert Canyon</option>
+                <option value="volcanic_caldera">Biome: Volcanic Caldera</option>
+                <option value="swamp_marsh">Biome: Swamp Marsh</option>
+                <option value="floating_islands">Biome: Floating Islands</option>
+                <option value="frozen_tundra">Biome: Frozen Tundra</option>
+                <option value="alien_crystal">Biome: Alien Crystal</option>
+              </select>
+              <button id="btn-voxel-terrain" class="btn btn-xs btn-primary" type="button">Forge Terrain</button>
+            </div>
+            <div class="shape-gen-row">
+              <select id="voxel-arch-select" class="select-input" aria-label="Voxel Archetype">
+                <option value="castle_tower">Prop: Castle Tower</option>
+                <option value="house">Prop: Village House</option>
+                <option value="dungeon_room">Prop: Dungeon Room</option>
+                <option value="bridge">Prop: Stone Bridge</option>
+                <option value="tree">Prop: Voxel Tree</option>
+                <option value="rock_cluster">Prop: Rock Cluster</option>
+                <option value="chest">Prop: Treasure Chest</option>
+                <option value="campfire">Prop: Campfire</option>
+                <option value="sword">Prop: Voxel Sword</option>
+                <option value="spaceship">Prop: Spaceship</option>
+                <option value="car">Prop: Retro Car</option>
+                <option value="mech">Prop: Battle Mech</option>
+              </select>
+              <button id="btn-voxel-prop" class="btn btn-xs btn-accent" type="button">Forge Voxel</button>
+            </div>
+            <div class="rec-status-line" id="voxel-forge-status">Seeded 3D voxel worlds &amp; props: greedy GLB v2, watertight STL, MagicaVoxel .vox &amp; iso PNG.</div>
+          </details>
+        </section>
+
+        <section class="panel-section" data-drawer="inspector">
+          <div class="panel-header">
+            <span class="panel-sub">Selected</span>
+            <span class="selected-tag" id="selected-tag">None</span>
+          </div>
+          <div class="inspector-body" id="inspector-body"></div>
+        </section>
+
+        <section class="panel-section" data-drawer="code">
+          <div class="panel-header">
+            <span class="panel-sub">Entity Script</span>
+            <button id="btn-apply-script" class="btn btn-sm btn-primary" type="button">Apply</button>
+          </div>
+          <textarea id="code-editor" class="code-editor" spellcheck="false" placeholder="// Select an entity to edit exports.onUpdate / onCollide"></textarea>
+          <div class="console-log" id="console-log"></div>
+        </section>
+
+        <section class="panel-section" data-drawer="brain">
+          <div class="panel-header">
+            <span class="panel-sub">Brain Proxy</span>
+            <div class="panel-actions">
+              <span class="brain-status-pill" id="brain-status-pill">Idle</span>
+              <button id="btn-brain-undo" class="btn btn-xs" type="button" title="Undo last Brain run">Undo</button>
+              <button id="btn-brain-clear" class="btn btn-xs" type="button" title="Clear Brain chat history">Clear</button>
+              <button id="btn-brain-run" class="btn btn-sm btn-primary" type="button">Run</button>
+              <button id="btn-brain-stop" class="btn btn-sm btn-danger" type="button" disabled>Stop</button>
+            </div>
+          </div>
+          <textarea id="brain-prompt" class="brain-prompt" rows="3" placeholder="Tell the Brain what to build, test, or inspect..."></textarea>
+          <details class="brain-design-box">
+            <summary>DESIGN.md Guide</summary>
+            <textarea id="brain-design-md" class="brain-prompt" rows="3" placeholder="Paste DESIGN.md palette/typography/rules for the Brain..."></textarea>
+            <button id="btn-save-design-md" class="btn btn-xs btn-primary" type="button">Apply DESIGN.md</button>
+          </details>
+          <details class="paste-bridge-box" id="paste-bridge-box">
+            <summary>Chat-AI Paste Bridge (no API key)</summary>
+            <div class="paste-bridge-toolbar">
+              <span class="paste-session-pill" id="paste-session-pill">No session</span>
+              <div class="panel-actions">
+                <button id="btn-paste-new" class="btn btn-xs btn-primary" type="button">New</button>
+                <button id="btn-paste-emit" class="btn btn-xs" type="button" title="Re-emit current state &amp; lane actions">Emit</button>
+                <button id="btn-paste-copy" class="btn btn-xs" type="button" title="Copy block for ChatGPT/Claude/Gemini">Copy</button>
+              </div>
+            </div>
+            <textarea id="paste-outgoing-block" class="brain-prompt paste-mono" rows="4" readonly placeholder="Click New to emit a compact lane-scoped block to paste into any chat AI..."></textarea>
+            <textarea id="paste-incoming-block" class="brain-prompt paste-mono" rows="3" placeholder="Paste the chat AI reply (containing one fenced ```json block) here..."></textarea>
+            <button id="btn-paste-submit" class="btn btn-xs btn-accent" type="button">Run Pasted Reply (builder)</button>
+          </details>
+          <div class="brain-log" id="brain-log"></div>
+        </section>
+
+        <section class="panel-section" data-drawer="fabricators">
+          <div class="panel-header">
+            <span class="panel-sub">Fabricators, Craft Fleet &amp; Cutscenes</span>
+            <button id="btn-refresh-fabricators" class="btn btn-xs" type="button">Refresh</button>
+          </div>
+          <div class="fab-status-list" id="fab-status-list"></div>
+          <div class="fab-fleet-box">
+            <div class="panel-header">
+              <span class="custom-box-title">Craft Fleet Post-Installer</span>
+              <span class="fab-badge online" id="fleet-summary-badge">Loading...</span>
+            </div>
+            <div class="custom-box-inputs">
+              <select id="fleet-pack-select" class="select-input" aria-label="Install Pack">
+                <option value="core">Core Suite</option>
+                <option value="game-2d">Game &amp; Pixel</option>
+                <option value="3d-cad">3D / CAD / CNC</option>
+                <option value="web-db">Web / App / DB</option>
+                <option value="print-pod">Print / Stickers / POD</option>
+                <option value="media">Video / Audio / Media</option>
+                <option value="permissive">All Permissive</option>
+                <option value="all">All-in-One Complete</option>
+              </select>
+              <button id="btn-fleet-plan" class="btn btn-xs" type="button" title="Dry-run release check">Plan</button>
+              <button id="btn-fleet-install" class="btn btn-xs btn-primary" type="button" title="Download &amp; verify pack">Install</button>
+            </div>
+            <div class="fleet-toggle-row">
+              <label class="checkbox-row"><input id="fleet-opt-wasm" type="checkbox" checked /><span>+WASM</span></label>
+              <label class="checkbox-row"><input id="fleet-opt-source" type="checkbox" /><span>+Archive Source</span></label>
+              <button id="btn-fleet-install-all" class="btn btn-xs btn-accent" type="button" title="One-click install all 73 apps including opt-in copyleft tools">All 73 (Incl. Opt-In)</button>
+            </div>
+            <div class="fleet-toggle-row">
+              <button id="btn-fleet-check-updates" class="btn btn-xs" type="button" title="Read-only check for newer upstream releases">Check Updates</button>
+              <button id="btn-fleet-apply-updates" class="btn btn-xs btn-primary" type="button" disabled title="Human tap required to download &amp; verify detected updates">Apply Updates (Tap)</button>
+            </div>
+            <div class="custom-box-inputs">
+              <select id="fleet-lane-filter" class="select-input" aria-label="Filter by lane">
+                <option value="">All Lanes</option>
+                <option value="2d-art">2D / Pixel / Art</option>
+                <option value="3d-cad">3D / CAD / CNC</option>
+                <option value="3d-game">3D Game / Worlds</option>
+                <option value="audio-video">Audio / Video</option>
+                <option value="web-dev-data">Web / Dev / DB</option>
+                <option value="docs-ops">Docs / Print / Ops</option>
+                <option value="glue-qa">Glue / Search / QA</option>
+              </select>
+              <input id="fleet-search-input" class="field-input" type="search" placeholder="Search apps..." />
+            </div>
+            <div class="fleet-log hidden" id="fleet-install-log"></div>
+            <div class="fleet-app-list" id="fleet-app-list"></div>
+          </div>
+          <div class="fab-cutscene-box">
+            <div class="custom-box-title">Quick Procedural Cutscene</div>
+            <div class="custom-box-inputs">
+              <input id="fab-cutscene-title" class="field-input" type="text" placeholder="Trailer title" maxlength="60" />
+              <select id="fab-cutscene-style" class="select-input">
+                <option value="cut_paper">Cut Paper</option>
+                <option value="crosshatch">Crosshatch</option>
+                <option value="riso">Riso Print</option>
+                <option value="sketchbook">Sketchbook</option>
+                <option value="math">Math</option>
+                <option value="pixel">Pixel Era</option>
+                <option value="isometric">Isometric</option>
+              </select>
+              <select id="fab-cutscene-format" class="select-input">
+                <option value="16:9">16:9</option>
+                <option value="9:16">9:16</option>
+                <option value="1:1">1:1</option>
+                <option value="4:5">4:5</option>
+              </select>
+              <button id="btn-fab-build-cutscene" class="btn btn-xs btn-primary" type="button">Build</button>
+            </div>
+            <div class="fab-cutscene-list" id="fab-cutscene-list"></div>
+          </div>
+          <div class="engine-bridge-box" id="engine-bridge-box">
+            <div class="custom-box-title">External Game Engines (Post-Download &amp; Export)</div>
+            <div class="engine-bridge-row">
+              <a class="btn btn-xs" href="https://godotengine.org/download/" target="_blank" rel="noopener noreferrer">Get Godot 4 (MIT) ↗</a>
+              <a class="btn btn-xs" href="https://unity.com/download" target="_blank" rel="noopener noreferrer">Get Unity Hub ↗</a>
+              <button id="btn-export-godot" class="btn btn-xs btn-primary" type="button">Export → Godot 4</button>
+              <button id="btn-export-unity" class="btn btn-xs btn-accent" type="button">Export → Unity</button>
+            </div>
+            <div class="rec-status-line" id="engine-bridge-status">Export active scene + sprites + audio + 3D models ready for Godot 4 or Unity.</div>
+          </div>
+        </section>
+
+        <section class="panel-section" data-drawer="workflow">
+          <div class="panel-header">
+            <span class="panel-sub" id="workflow-lane-title">Guided Workflow</span>
+            <button id="btn-workflow-apply-layout" class="btn btn-xs btn-primary" type="button" title="Arrange windows for active lane">Apply Lane Layout</button>
+          </div>
+          <div class="workflow-lane-desc" id="workflow-lane-desc">Step-by-step AI guide &amp; QA checklist.</div>
+          <div class="workflow-steps-list" id="workflow-steps-list"></div>
+        </section>
+
+        <section class="panel-section" data-drawer="qa">
+          <div class="panel-header">
+            <span class="panel-sub">QA Gate Suite</span>
+            <div class="panel-actions">
+              <span class="fab-badge online" id="qa-ledger-tally">0 Pass · 0 Fail</span>
+              <button id="btn-qa-run-lane" class="btn btn-xs btn-accent" type="button">Run Lane QA</button>
+            </div>
+          </div>
+          <div class="qa-engines-list" id="qa-engines-list"></div>
+          <div class="custom-box-inputs">
+            <select id="qa-gate-select" class="select-input" aria-label="QA Gate">
+              <option value="game_playtest">Game Isolated Playtest &amp; Export</option>
+              <option value="scene_integrity">Scene Schema &amp; Integrity</option>
+              <option value="export_html">Standalone HTML Self-Containment</option>
+              <option value="web_responsive">Web Responsive CDP Browser (360/720/1280)</option>
+              <option value="web_bundle">Web Workspace Static Bundle</option>
+              <option value="db_schema">SQLite Integrity &amp; Schema</option>
+              <option value="stl_manifold">3D STL/OBJ/GLB v2 Manifold</option>
+              <option value="mesh_bounds">3D Bounding Box &amp; Bounds</option>
+              <option value="sprite_hygiene">Sprite Hygiene (+Lua / pixely)</option>
+              <option value="border_clean">Print / Sticker Border Clean</option>
+              <option value="artifact_exists">Required Artifact Verification</option>
+              <option value="cutscene_ready">Cutscene HTML Verification</option>
+              <option value="audio_assets">Audio Header &amp; Format Check</option>
+              <option value="design_tokens">DESIGN.md Palette &amp; Spec</option>
+            </select>
+            <input id="qa-target-input" class="field-input" type="text" placeholder="Optional target file (e.g. part.stl)" />
+            <button id="btn-qa-run-gate" class="btn btn-xs btn-primary" type="button">Run Gate</button>
+          </div>
+          <div class="data-factory-box">
+            <div class="panel-header">
+              <span class="custom-box-title">Clean Data Factory</span>
+              <span class="fab-badge" id="df-status-badge">0 ep · 0 PASS</span>
+            </div>
+            <div class="panel-actions">
+              <button id="btn-df-record" class="btn btn-xs btn-primary" type="button">Record Session</button>
+              <button id="btn-df-export" class="btn btn-xs btn-accent" type="button">Package Clean Bundle</button>
+            </div>
+            <div class="fleet-log hidden" id="df-log"></div>
+          </div>
+          <div class="qa-receipts-list" id="qa-receipts-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Quick Window Toggles">
+      <button class="tab-btn" data-tab="scene" type="button">Scene</button>
+      <button class="tab-btn" data-tab="inspector" type="button">Insp</button>
+      <button class="tab-btn" data-tab="assets" type="button">Assets</button>
+      <button class="tab-btn" data-tab="workflow" type="button">Guide</button>
+      <button class="tab-btn" data-tab="brain" type="button">Brain</button>
+      <button class="tab-btn" data-tab="fabricators" type="button">Fabs</button>
+    </nav>
+    <div class="studio-modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-label="Sign In to GameCraft Studio">
+      <div class="studio-modal-card">
+        <div class="windows-menu-header">
+          <strong>Sign In to GameCraft Studio</strong>
+          <button id="btn-auth-cancel" class="btn btn-xs" type="button">Cancel</button>
+        </div>
+        <p class="studio-modal-desc">
+          Easiest way: click the <b>one-time sign-in link</b> printed in your terminal (or start with <code>node bin/gamecraft.mjs --open</code>).<br />
+          Or paste your <b>Agent API Token</b> below (stored strictly in an <code>HttpOnly</code> session cookie):
+        </p>
+        <form id="auth-modal-form" class="studio-modal-form">
+          <input id="auth-token-input" class="field-input" type="password" autocomplete="off" placeholder="Paste Studio / Agent API Token..." />
+          <div class="studio-modal-error hidden" id="auth-modal-error"></div>
+          <div class="panel-actions">
+            <button id="btn-auth-submit" class="btn btn-sm btn-primary" type="submit">Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="studio-modal-backdrop hidden" id="quickstart-modal" role="dialog" aria-modal="true" aria-label="GameCraft Quick Start">
+      <div class="studio-modal-card studio-quickstart-card">
+        <div class="windows-menu-header">
+          <strong>Quick Start — Pick a 1-Click Workflow</strong>
+          <button id="btn-quickstart-close" class="btn btn-xs" type="button">Close</button>
+        </div>
+        <p class="studio-modal-desc">Everything runs locally with zero npm dependencies. Pick a starting point:</p>
+        <div class="quickstart-grid">
+          <button class="quickstart-tile" data-qs="play-platformer" type="button">
+            <strong>▶ Play Platformer Demo</strong>
+            <span>Launch the sandboxed 2D engine stage immediately (WASD / Arrows + Space).</span>
+          </button>
+          <button class="quickstart-tile" data-qs="forge-dungeon" type="button">
+            <strong>🗺 Forge Playable Dungeon</strong>
+            <span>Generate a hero pixel sprite + BFS-verified solvable dungeon map and play it.</span>
+          </button>
+          <button class="quickstart-tile" data-qs="web-sqlite" type="button">
+            <strong>🌐 Web App + Live SQLite</strong>
+            <span>Switch to Web + DB lane with responsive 360/720/1280 preview &amp; SQL bar.</span>
+          </button>
+          <button class="quickstart-tile" data-qs="shape-photoshoot" type="button">
+            <strong>🎲 3D Shape → 2D Sprites</strong>
+            <span>Generate a watertight 3D gear STL and run an 8-angle turntable photoshoot.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-toast hidden" id="studio-toast" role="status" aria-live="polite">
+      <span id="studio-toast-text"></span>
+      <button id="btn-toast-copy" class="btn btn-xs hidden" type="button">Copy Path</button>
+      <button id="btn-toast-close" class="btn btn-xs" type="button" aria-label="Dismiss">✕</button>
+    </div>
+  </div>
+
+  <script type="module" src="/public/app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+[package]
+name = "gamecraft-photoshoot"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Optional post-installed headless CPU PBR 3D -> 2D turntable photoshoot sidecar for GameCraft Studio, powered by storytold/craft-libs"
+
+[dependencies]
+craft-mesh = { git = "https://github.com/storytold/craft-libs.git", rev = "8ed47d0b424ec3ed9c1fff1a17b32f5ff918a14b" }
+craft-raster3d = { git = "https://github.com/storytold/craft-libs.git", rev = "8ed47d0b424ec3ed9c1fff1a17b32f5ff918a14b" }
+craft-png = { git = "https://github.com/storytold/craft-libs.git", rev = "8ed47d0b424ec3ed9c1fff1a17b32f5ff918a14b" }

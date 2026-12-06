@@ -1,0 +1,32 @@
+{
+  "name": "gamecraft",
+  "version": "0.2.2-preview.1",
+  "description": "Zero-build, Phone-to-PC AI Conglomerate All-in-One Studio, Procedural Voxel & Game Fabricator, Gatule Independent QA Gate Suite & Clean Synthetic Data Factory (Node.js ESM)",
+  "type": "module",
+  "bin": {
+    "gamecraft": "./bin/gamecraft.mjs",
+    "gatule": "./gatule/bin/gatule.mjs"
+  },
+  "files": [
+    "bin/",
+    "server/",
+    "public/",
+    "src/",
+    "sidecars/",
+    "gatule/",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/gamecraft.mjs",
+    "install-suite": "node bin/install-suite.mjs",
+    "generate-data": "node bin/generate-data.mjs",
+    "test": "node --test --test-concurrency=4"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}

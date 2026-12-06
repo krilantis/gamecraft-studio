@@ -1,0 +1,28 @@
+{
+  "name": "pi-gatule",
+  "version": "0.2.1",
+  "description": "Gatule Verification Helmet & Harness extension for Pi (@earendil-works/pi-coding-agent) — enforces independent QA receipts, STALE-on-edit detection, rust-anything sandbox guard, and blocks unverified sign-off.",
+  "type": "module",
+  "main": "./index.mjs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "pi",
+    "pi-extension",
+    "gatule",
+    "qa",
+    "verification",
+    "harness",
+    "mcp"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.mjs"
+    ],
+    "skills": [
+      "../skill"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.gamecraft-projects/
+.gamecraft-tools/
+.gamecraft-artcraft/
+.gamecraft-blender/
+.gamecraft-aseprite/
+.gamecraft-pixelcraft/
+.gamecraft-fleet/
+.DS_Store
+__pycache__/
+*.pyc
